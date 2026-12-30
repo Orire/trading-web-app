@@ -2,10 +2,11 @@
 Signals API endpoints
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from typing import List
 import logging
 
+from app.auth import AuthenticatedUser, get_current_user
 from app.models.schemas import SignalResponse
 from app.services.trading_bot import TradingBotService
 
@@ -17,7 +18,7 @@ bot_service = TradingBotService()
 
 
 @router.get("", response_model=List[SignalResponse])
-async def get_signals():
+async def get_signals(user: AuthenticatedUser = Depends(get_current_user)):
     """Get all trading signals"""
     try:
         signals = bot_service.get_signals()
@@ -28,7 +29,7 @@ async def get_signals():
 
 
 @router.get("/{signal_id}", response_model=SignalResponse)
-async def get_signal(signal_id: str):
+async def get_signal(signal_id: str, user: AuthenticatedUser = Depends(get_current_user)):
     """Get specific signal details"""
     try:
         signal = bot_service.get_signal(signal_id)
@@ -43,7 +44,7 @@ async def get_signal(signal_id: str):
 
 
 @router.post("/{signal_id}/approve")
-async def approve_signal(signal_id: str):
+async def approve_signal(signal_id: str, user: AuthenticatedUser = Depends(get_current_user)):
     """Approve a trading signal"""
     try:
         result = bot_service.approve_signal(signal_id)
@@ -54,7 +55,7 @@ async def approve_signal(signal_id: str):
 
 
 @router.post("/{signal_id}/reject")
-async def reject_signal(signal_id: str, reason: str = None):
+async def reject_signal(signal_id: str, reason: str = None, user: AuthenticatedUser = Depends(get_current_user)):
     """Reject a trading signal"""
     try:
         result = bot_service.reject_signal(signal_id, reason)

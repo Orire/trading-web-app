@@ -59,11 +59,13 @@ The frontend will be available at `http://localhost:3000`
 cd backend
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.lock
 python -m app.main
 ```
 
 The backend API will be available at `http://localhost:8000`
+
+The backend binds to localhost by default and refuses to start unless the required secrets below are set.
 
 ### Environment Variables
 
@@ -77,10 +79,30 @@ NEXT_PUBLIC_WS_URL=http://localhost:8000
 
 **backend/.env:**
 ```
+HOST=127.0.0.1
+AUTH_SECRET=replace-with-a-long-random-value
+CREDENTIALS_ENCRYPTION_KEY=replace-with-a-generated-fernet-key
+APP_USERNAME=replace-with-a-local-username
+APP_PASSWORD=replace-with-a-local-password
+# Optional. Defaults to a directory outside this checkout.
+# DATA_DIR=
 ETORO_API_KEY=your_api_key_here
 ETORO_API_SECRET=your_api_secret_here
 ETORO_BASE_URL=https://api.etoro.com
 ```
+
+Generate `AUTH_SECRET` with a long random string. Generate `CREDENTIALS_ENCRYPTION_KEY` with:
+
+```bash
+python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+```
+
+Sign in from the web app with `APP_USERNAME` and `APP_PASSWORD`.
+
+### Existing runtime files
+
+- Goals are kept in process memory. Goals created by an earlier version have no owner and sequential IDs, so they are not migrated. After this change, each signed-in user creates new goals with random IDs.
+- If `backend/data/etoro_credentials.json` exists from an earlier version, start the backend once with `APP_USERNAME`, `APP_PASSWORD`, `AUTH_SECRET`, and `CREDENTIALS_ENCRYPTION_KEY` set. The file is encrypted into `DATA_DIR`, assigned to that user, and then removed. Confirm the old plaintext file is gone before sharing the machine. Runtime files under `backend/data/` are git-ignored.
 
 ## Deployment
 
@@ -114,8 +136,8 @@ See `ops/vm/README.md` for full setup.
 ## API Documentation
 
 Once the backend is running, visit:
-- API Docs: `http://localhost:8000/docs`
 - Health Check: `http://localhost:8000/health`
+- Sign in from the frontend before calling the other API routes.
 
 ## License
 

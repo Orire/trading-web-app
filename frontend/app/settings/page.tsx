@@ -56,8 +56,8 @@ export default function SettingsPage() {
         </div>
 
         <p className="mt-2 text-sm text-slate-600">
-          Connect your own eToro account credentials. Values are stored server-side for this
-          tenant only.
+          Connect your own eToro account credentials. Values are stored encrypted on the
+          server for the signed-in user.
         </p>
 
         <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

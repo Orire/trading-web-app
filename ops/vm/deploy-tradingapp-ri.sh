@@ -10,7 +10,7 @@ git -C "$REPO_DIR" checkout main
 git -C "$REPO_DIR" reset --hard personal/main
 
 echo "[2/4] Backend install/update..."
-sudo -u "$APP_USER" bash -lc "cd '$REPO_DIR/backend' && source .venv/bin/activate && pip install -r requirements.txt"
+sudo -u "$APP_USER" bash -lc "cd '$REPO_DIR/backend' && source .venv/bin/activate && pip install -r requirements.lock"
 
 echo "[3/4] Frontend install/build..."
 sudo -u "$APP_USER" bash -lc "cd '$REPO_DIR/frontend' && npm ci && npm run build"

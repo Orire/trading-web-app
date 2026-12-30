@@ -2,10 +2,11 @@
 Positions API endpoints
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from typing import List
 import logging
 
+from app.auth import AuthenticatedUser, get_current_user
 from app.models.schemas import PositionResponse
 from app.services.trading_bot import TradingBotService
 
@@ -16,7 +17,7 @@ bot_service = TradingBotService()
 
 
 @router.get("", response_model=List[PositionResponse])
-async def get_positions():
+async def get_positions(user: AuthenticatedUser = Depends(get_current_user)):
     """Get all open positions"""
     try:
         positions = bot_service.get_positions()
@@ -27,7 +28,7 @@ async def get_positions():
 
 
 @router.get("/{position_id}", response_model=PositionResponse)
-async def get_position(position_id: str):
+async def get_position(position_id: str, user: AuthenticatedUser = Depends(get_current_user)):
     """Get specific position details"""
     try:
         position = bot_service.get_position(position_id)

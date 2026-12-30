@@ -13,8 +13,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -66,6 +66,11 @@ logs/
 .coverage
 .pytest_cache/
 htmlcov/
+
+# Runtime data and local secrets
+backend/data/
+data/
+*.enc
 
 # Misc
 *.bak

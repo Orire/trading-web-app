@@ -15,7 +15,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=true
-ReadWritePaths=/var/log/tradingapp-ri
+ReadWritePaths=/var/log/tradingapp-ri /var/lib/tradingapp-ri
 
 [Install]
 WantedBy=multi-user.target

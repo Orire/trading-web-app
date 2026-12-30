@@ -12,13 +12,15 @@ from typing import Any, Dict, List, Optional
 
 from app.models.schemas import SignalType
 from app.services.trading_bot import TradingBotService
+from app.settings import get_settings
 
 
 class StrategyBotService:
     def __init__(self) -> None:
         self._lock = asyncio.Lock()
-        self._state_path = Path(__file__).resolve().parents[2] / "data" / "strategy_bot_state.json"
-        self._history_path = Path(__file__).resolve().parents[2] / "data" / "strategy_bot_history.json"
+        data_dir = get_settings().resolved_data_dir()
+        self._state_path = data_dir / "strategy_bot_state.json"
+        self._history_path = data_dir / "strategy_bot_history.json"
         self._state: Dict[str, Any] = self._default_state()
         self._latest_recommendations: List[Dict[str, Any]] = []
         self._background_task: Optional[asyncio.Task] = None
@@ -49,6 +51,11 @@ class StrategyBotService:
 
     def _ensure_parent(self) -> None:
         self._state_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            import os
+            os.chmod(self._state_path.parent, 0o700)
+        except OSError:
+            pass
 
     def _load_state(self) -> None:
         if self._state_path.exists():
@@ -59,6 +66,11 @@ class StrategyBotService:
         self._ensure_parent()
         with self._state_path.open("w", encoding="utf-8") as f:
             json.dump(self._state, f, indent=2)
+        try:
+            import os
+            os.chmod(self._state_path, 0o600)
+        except OSError:
+            pass
 
     def _append_history(self, run_record: Dict[str, Any]) -> None:
         self._ensure_parent()
@@ -73,6 +85,11 @@ class StrategyBotService:
 
         with self._history_path.open("w", encoding="utf-8") as f:
             json.dump(history, f, indent=2)
+        try:
+            import os
+            os.chmod(self._history_path, 0o600)
+        except OSError:
+            pass
 
     @staticmethod
     def _now_iso() -> str:

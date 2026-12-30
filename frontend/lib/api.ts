@@ -1,3 +1,5 @@
+import { authHeaders, clearSession } from "@/lib/auth";
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
   "http://localhost:8000";
@@ -66,15 +68,28 @@ export type BotLearningReport = {
   last_updated?: string | null;
 };
 
+export type LoginResponse = {
+  token: string;
+  username: string;
+};
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders(),
       ...(init?.headers || {}),
     },
     cache: "no-store",
   });
+
+  if (response.status === 401 && path !== "/api/auth/login") {
+    clearSession();
+    if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+      window.location.href = "/login";
+    }
+  }
 
   if (!response.ok) {
     const detail = await response.text();
@@ -85,6 +100,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  login: (username: string, password: string) =>
+    request<LoginResponse>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    }),
+  getMe: () => request<{ id: string; username: string }>("/api/auth/me"),
   getPerformance: () => request<Performance>("/api/performance"),
   getPositions: () => request<Position[]>("/api/positions"),
   getSignals: () => request<Signal[]>("/api/signals"),

@@ -7,6 +7,7 @@ This deployment is intentionally isolated from all other projects on the host.
 - Linux user/group: `tradingapp_ri`
 - App root: `/opt/tradingapp-ri`
 - Env directory: `/etc/tradingapp-ri`
+- Runtime data: `/var/lib/tradingapp-ri`
 - Logs: `/var/log/tradingapp-ri`
 - Services:
   - `tradingapp-ri-backend.service`
@@ -51,9 +52,9 @@ curl -I http://127.0.0.1:3000
 ## Optional Public HTTPS
 
 1. Copy `ops/vm/nginx-tradingapp-ri.conf` to `/etc/nginx/sites-available/tradingapp-ri.conf`.
-2. Update domain placeholders.
+2. Update domain placeholders and certificate paths.
 3. Enable site and reload nginx.
-4. Issue certificate with certbot:
+4. Issue certificate with certbot, then confirm nginx is serving HTTPS only for public traffic:
 
 ```bash
 sudo certbot --nginx -d tradingapp-ri.example.com -d www.tradingapp-ri.example.com

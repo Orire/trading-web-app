@@ -1,4 +1,5 @@
 import { io, Socket } from "socket.io-client";
+import { getToken } from "@/lib/auth";
 
 const WS_URL =
   process.env.NEXT_PUBLIC_WS_URL?.replace(/\/$/, "") ||
@@ -13,9 +14,15 @@ class WebSocketClient {
       return;
     }
 
+    const token = getToken();
+    if (!token) {
+      return;
+    }
+
     this.socket = io(WS_URL, {
       path: "/socket.io",
       transports: ["websocket", "polling"],
+      auth: { token },
     });
   }
 

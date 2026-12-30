@@ -2,8 +2,10 @@
 Strategy Bot API endpoints
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 import logging
+
+from app.auth import AuthenticatedUser, get_current_user
 
 from app.models.schemas import (
     StrategyBotConfig,
@@ -18,7 +20,7 @@ router = APIRouter()
 
 
 @router.get("/status", response_model=StrategyBotStatus)
-async def get_bot_status():
+async def get_bot_status(user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return strategy_bot_service.get_status()
     except Exception as e:
@@ -27,7 +29,7 @@ async def get_bot_status():
 
 
 @router.post("/run")
-async def run_bot_once():
+async def run_bot_once(user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return await strategy_bot_service.run_cycle()
     except Exception as e:
@@ -36,7 +38,7 @@ async def run_bot_once():
 
 
 @router.get("/recommendations", response_model=list[StrategyRecommendation])
-async def get_recommendations():
+async def get_recommendations(user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return strategy_bot_service.get_recommendations()
     except Exception as e:
@@ -45,7 +47,10 @@ async def get_recommendations():
 
 
 @router.post("/config", response_model=StrategyBotStatus)
-async def update_bot_config(config: StrategyBotConfig):
+async def update_bot_config(
+    config: StrategyBotConfig,
+    user: AuthenticatedUser = Depends(get_current_user),
+):
     try:
         return strategy_bot_service.update_config(config.model_dump())
     except Exception as e:
@@ -54,7 +59,7 @@ async def update_bot_config(config: StrategyBotConfig):
 
 
 @router.get("/learning-report", response_model=StrategyLearningReport)
-async def get_learning_report():
+async def get_learning_report(user: AuthenticatedUser = Depends(get_current_user)):
     try:
         return strategy_bot_service.get_learning_report()
     except Exception as e:
