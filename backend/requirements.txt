@@ -7,4 +7,4 @@ python-multipart==0.0.37
 sqlalchemy==2.1.10
 python-dotenv==1.2.5
 pydantic-settings==2.16.4
-cryptography==44.0.0
+cryptography==51.0.1
