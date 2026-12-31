@@ -81,10 +81,16 @@ Complete guide to deploy the Trading Web App (Frontend, Backend, and Mobile).
 3. **Configure Service**
    - **Root Directory**: `backend`
    - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - **Start Command**: `uvicorn app.main:app --host 127.0.0.1 --port $PORT`
+   - On a platform that requires a public bind, set `HOST=0.0.0.0` and keep authentication enabled.
 
 4. **Set Environment Variables**
    ```
+   AUTH_SECRET=replace-with-a-long-random-value
+   CREDENTIALS_ENCRYPTION_KEY=replace-with-a-generated-fernet-key
+   APP_USERNAME=replace-with-a-local-username
+   APP_PASSWORD=replace-with-a-local-password
+   DATA_DIR=/var/lib/tradingapp-ri
    ETORO_API_KEY=your_api_key
    ETORO_API_SECRET=your_api_secret
    ETORO_BASE_URL=https://api.etoro.com
@@ -112,7 +118,8 @@ Complete guide to deploy the Trading Web App (Frontend, Backend, and Mobile).
    - **Root Directory**: `backend`
    - **Environment**: Python 3
    - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+   - **Start Command**: `uvicorn app.main:app --host 127.0.0.1 --port $PORT`
+   - On a platform that requires a public bind, set `HOST=0.0.0.0` and keep authentication enabled.
 
 4. **Set Environment Variables** (same as Railway)
 
@@ -281,7 +288,7 @@ ETORO_ENVIRONMENT=production
 
 ### Backend
 - [ ] Health check endpoint works: `https://your-backend.railway.app/health`
-- [ ] API docs accessible: `https://your-backend.railway.app/docs`
+- [ ] Unauthenticated API requests return 401
 - [ ] WebSocket connection tested
 - [ ] CORS configured for frontend domain
 - [ ] Environment variables set correctly

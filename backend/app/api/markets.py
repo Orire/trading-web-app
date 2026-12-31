@@ -2,10 +2,11 @@
 Markets API endpoints
 """
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import List, Optional
 import logging
 
+from app.auth import AuthenticatedUser, get_current_user
 from app.models.schemas import MarketResponse
 from app.services.trading_bot import TradingBotService
 
@@ -16,7 +17,10 @@ bot_service = TradingBotService()
 
 
 @router.get("", response_model=List[MarketResponse])
-async def get_markets(instrument_type: Optional[str] = Query(None)):
+async def get_markets(
+    instrument_type: Optional[str] = Query(None),
+    user: AuthenticatedUser = Depends(get_current_user),
+):
     """Get market data"""
     try:
         markets = bot_service.get_markets(instrument_type)
@@ -27,7 +31,7 @@ async def get_markets(instrument_type: Optional[str] = Query(None)):
 
 
 @router.get("/{instrument_id}", response_model=MarketResponse)
-async def get_market(instrument_id: str):
+async def get_market(instrument_id: str, user: AuthenticatedUser = Depends(get_current_user)):
     """Get specific instrument details"""
     try:
         market = bot_service.get_market(instrument_id)

@@ -17,9 +17,11 @@ if ! id "$APP_USER" >/dev/null 2>&1; then
   sudo useradd --system --create-home --home-dir "$APP_ROOT" --shell /usr/sbin/nologin "$APP_USER"
 fi
 
-sudo mkdir -p "$APP_ROOT" "$ENV_DIR" "$LOG_DIR"
-sudo chown -R "$APP_USER:$APP_GROUP" "$APP_ROOT" "$LOG_DIR"
+DATA_DIR="/var/lib/tradingapp-ri"
+sudo mkdir -p "$APP_ROOT" "$ENV_DIR" "$LOG_DIR" "$DATA_DIR"
+sudo chown -R "$APP_USER:$APP_GROUP" "$APP_ROOT" "$LOG_DIR" "$DATA_DIR"
 sudo chmod 750 "$ENV_DIR"
+sudo chmod 700 "$DATA_DIR"
 
 echo "[3/7] Verifying repository path..."
 if [ ! -d "$REPO_DIR" ]; then
@@ -30,7 +32,7 @@ if [ ! -d "$REPO_DIR" ]; then
 fi
 
 echo "[4/7] Installing backend dependencies..."
-sudo -u "$APP_USER" bash -lc "cd '$REPO_DIR/backend' && python3 -m venv .venv && source .venv/bin/activate && pip install --upgrade pip && pip install -r requirements.txt"
+sudo -u "$APP_USER" bash -lc "cd '$REPO_DIR/backend' && python3 -m venv .venv && source .venv/bin/activate && pip install --upgrade pip && pip install -r requirements.lock"
 
 echo "[5/7] Installing frontend dependencies/build..."
 sudo -u "$APP_USER" bash -lc "cd '$REPO_DIR/frontend' && npm ci && npm run build"

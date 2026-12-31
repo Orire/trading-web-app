@@ -2,10 +2,11 @@
 Performance API endpoints
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from typing import List
 import logging
 
+from app.auth import AuthenticatedUser, get_current_user
 from app.models.schemas import PerformanceResponse
 from app.services.trading_bot import TradingBotService
 
@@ -16,7 +17,7 @@ bot_service = TradingBotService()
 
 
 @router.get("", response_model=PerformanceResponse)
-async def get_performance():
+async def get_performance(user: AuthenticatedUser = Depends(get_current_user)):
     """Get performance statistics"""
     try:
         performance = bot_service.get_performance()
@@ -27,7 +28,7 @@ async def get_performance():
 
 
 @router.get("/trades")
-async def get_trades():
+async def get_trades(user: AuthenticatedUser = Depends(get_current_user)):
     """Get trade history"""
     try:
         trades = bot_service.get_trades()
